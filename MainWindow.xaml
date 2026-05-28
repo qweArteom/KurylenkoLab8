@@ -1,0 +1,149 @@
+<Window x:Class="RichEditPro.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RichTextEditor" Height="600" Width="900"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.Open"  Executed="Open_Executed"/>
+        <CommandBinding Command="ApplicationCommands.Save"  Executed="Save_Executed"/>
+        <CommandBinding Command="ApplicationCommands.New"   Executed="New_Executed"/>
+        <CommandBinding Command="ApplicationCommands.Close" Executed="Close_Executed"/>
+    </Window.CommandBindings>
+
+    <Window.InputBindings>
+        <KeyBinding Key="N" Modifiers="Ctrl" Command="ApplicationCommands.New"/>
+        <KeyBinding Key="O" Modifiers="Ctrl" Command="ApplicationCommands.Open"/>
+        <KeyBinding Key="S" Modifiers="Ctrl" Command="ApplicationCommands.Save"/>
+        <KeyBinding Key="W" Modifiers="Ctrl" Command="ApplicationCommands.Close"/>
+    </Window.InputBindings>
+
+    <DockPanel>
+
+        <!-- МЕНЮ -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="Файл">
+                <MenuItem Header="Нова вкладка"  Command="ApplicationCommands.New"   InputGestureText="Ctrl+N"/>
+                <MenuItem Header="Відкрити..."   Command="ApplicationCommands.Open"  InputGestureText="Ctrl+O"/>
+                <Separator/>
+                <MenuItem Header="Зберегти"      Command="ApplicationCommands.Save"  InputGestureText="Ctrl+S"/>
+                <Separator/>
+                <MenuItem Header="Закрити вкладку" Command="ApplicationCommands.Close" InputGestureText="Ctrl+W"/>
+                <Separator/>
+                <MenuItem Header="Вийти" Click="Exit_Click"/>
+            </MenuItem>
+            <MenuItem Header="Правка">
+                <MenuItem Header="Скасувати"     Command="ApplicationCommands.Undo"      InputGestureText="Ctrl+Z"/>
+                <MenuItem Header="Повторити"     Command="ApplicationCommands.Redo"      InputGestureText="Ctrl+Y"/>
+                <Separator/>
+                <MenuItem Header="Вирізати"      Command="ApplicationCommands.Cut"       InputGestureText="Ctrl+X"/>
+                <MenuItem Header="Копіювати"     Command="ApplicationCommands.Copy"      InputGestureText="Ctrl+C"/>
+                <MenuItem Header="Вставити"      Command="ApplicationCommands.Paste"     InputGestureText="Ctrl+V"/>
+                <Separator/>
+                <MenuItem Header="Виділити все"  Command="ApplicationCommands.SelectAll" InputGestureText="Ctrl+A"/>
+            </MenuItem>
+            <MenuItem Header="Вставка">
+                <MenuItem Header="Зображення..." Click="InsertImage_Click"/>
+            </MenuItem>
+            <MenuItem Header="Мова">
+                <MenuItem Header="Українська" Click="Lang_Click" Tag="uk"/>
+                <MenuItem Header="English"    Click="Lang_Click" Tag="en"/>
+                <MenuItem Header="Deutsch"    Click="Lang_Click" Tag="de"/>
+                <MenuItem Header="Polski"     Click="Lang_Click" Tag="pl"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- ПАНЕЛЬ ІНСТРУМЕНТІВ -->
+        <ToolBarTray DockPanel.Dock="Top">
+            <ToolBar Band="1">
+
+                <!-- Відкрити / Зберегти -->
+                <Button Command="ApplicationCommands.Open" ToolTip="Відкрити (Ctrl+O)">
+                    <TextBlock Text="📂" FontSize="14"/>
+                </Button>
+                <Button Command="ApplicationCommands.Save" ToolTip="Зберегти (Ctrl+S)">
+                    <TextBlock Text="💾" FontSize="14"/>
+                </Button>
+
+                <Separator/>
+
+                <!-- Bold / Italic / Underline -->
+                <ToggleButton Name="btnBold"
+                              Command="EditingCommands.ToggleBold"
+                              ToolTip="Жирний (Ctrl+B)"
+                              Padding="6,3">
+                    <TextBlock Text="B" FontWeight="Bold" FontSize="14"/>
+                </ToggleButton>
+
+                <ToggleButton Name="btnItalic"
+                              Command="EditingCommands.ToggleItalic"
+                              ToolTip="Курсив (Ctrl+I)"
+                              Padding="6,3">
+                    <TextBlock Text="I" FontStyle="Italic" FontSize="14"/>
+                </ToggleButton>
+
+                <ToggleButton Name="btnUnderline"
+                              Command="EditingCommands.ToggleUnderline"
+                              ToolTip="Підкреслений (Ctrl+U)"
+                              Padding="6,3">
+                    <TextBlock Text="U" TextDecorations="Underline" FontSize="14"/>
+                </ToggleButton>
+
+                <Separator/>
+
+                <!-- Вирівнювання -->
+                <ToggleButton Name="btnAlignLeft"    Click="AlignLeft_Click"    ToolTip="Ліворуч"    Padding="6,3"><TextBlock Text="≡←"/></ToggleButton>
+                <ToggleButton Name="btnAlignCenter"  Click="AlignCenter_Click"  ToolTip="По центру"  Padding="6,3"><TextBlock Text="≡↔"/></ToggleButton>
+                <ToggleButton Name="btnAlignRight"   Click="AlignRight_Click"   ToolTip="Праворуч"   Padding="6,3"><TextBlock Text="≡→"/></ToggleButton>
+                <ToggleButton Name="btnAlignJustify" Click="AlignJustify_Click" ToolTip="По ширині"  Padding="6,3"><TextBlock Text="≡≡"/></ToggleButton>
+
+                <Separator/>
+
+                <!-- Сімейство шрифту -->
+                <ComboBox Name="cmbFontFamily"
+                          Width="160"
+                          SelectionChanged="cmbFontFamily_SelectionChanged"
+                          ToolTip="Сімейство шрифту"/>
+
+                <!-- Розмір шрифту -->
+                <ComboBox Name="cmbFontSize"
+                          Width="60"
+                          IsEditable="True"
+                          TextBoxBase.TextChanged="cmbFontSize_TextChanged"
+                          ToolTip="Розмір шрифту"/>
+
+                <Separator/>
+
+                <!-- Вставити зображення -->
+                <Button Click="InsertImage_Click" ToolTip="Вставити зображення" Padding="6,3">
+                    <TextBlock Text="🖼" FontSize="14"/>
+                </Button>
+
+            </ToolBar>
+        </ToolBarTray>
+
+        <!-- СТАТУС-БАР -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock Name="sbFilename" Text="Новий документ"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock Name="sbWords" Text="Слів: 0"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock Name="sbChars" Text="Символів: 0"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock Name="sbLang" Text="Мова: Українська"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- ВКЛАДКИ -->
+        <TabControl Name="tabControl"
+                    SelectionChanged="tabControl_SelectionChanged"/>
+
+    </DockPanel>
+</Window>
